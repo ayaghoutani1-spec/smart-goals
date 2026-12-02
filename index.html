@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Goal - مخطط الأهداف الذكي</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- 1. واجهة الترحيب لأول مرة -->
+    <div id="onboarding-overlay" class="overlay hidden">
+        <div class="onboarding-card">
+            <div class="lang-switch">
+                <button type="button" id="btn-lang-ar" class="active">العربية</button>
+                <button type="button" id="btn-lang-en">English</button>
+            </div>
+            <h1 id="ob-title">مرحباً بك في Smart Goal 🎯</h1>
+            <p id="ob-subtitle">لنجهّز مساحة عملك الدراسية الذكية في خطوة واحدة</p>
+
+            <form id="onboarding-form">
+                <div class="form-group">
+                    <label for="student-name">اسمك الكريم / Your Name</label>
+                    <input type="text" id="student-name" required placeholder="مثال: غزل" />
+                </div>
+
+                <div class="form-group">
+                    <label for="student-type">المرحلة الدراسية / Study Level</label>
+                    <select id="student-type" required>
+                        <option value="school-primary">طالب مدرسي - ابتدائي / Primary</option>
+                        <option value="school-prep">طالب مدرسي - إعدادي / Middle</option>
+                        <option value="school-high" selected>طالب مدرسي - ثانوي / High School</option>
+                        <option value="university">طالب جامعي / University</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-primary full-width">ابدأ رحلتي الذكية / Start 🚀</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل الملف الشخصي والمنبه الذكي (Profile & Alarm Modal) -->
+    <div id="profile-modal" class="overlay hidden">
+        <div class="onboarding-card" style="text-align: start;">
+            <div class="sidebar-header">
+                <h3 id="prof-modal-title">⚙️ الملف الشخصي والتنبيهات</h3>
+                <button type="button" id="close-profile-btn" class="close-btn">✕</button>
+            </div>
+
+            <form id="profile-form">
+                <div class="form-group" style="text-align: center;">
+                    <label id="lbl-prof-avatar" for="prof-avatar-input" style="cursor: pointer; display: inline-block;">
+                        <div class="avatar-preview-circle">
+                            <img id="prof-avatar-preview" src="" alt="Preview" class="hidden" />
+                            <span id="prof-avatar-icon">📷</span>
+                        </div>
+                        <small id="avatar-hint-text"
+                            style="color: var(--primary); display: block; margin-top: 4px;">اختر صورة شخصية
+                            (اختياري)</small>
+                    </label>
+                    <input type="file" id="prof-avatar-input" accept="image/*" class="hidden" />
+                    <button type="button" id="remove-avatar-btn" class="btn-outline hidden"
+                        style="padding: 2px 8px; font-size: 0.75rem; margin-top: 4px; color: var(--danger);">حذف الصورة
+                        ✕</button>
+                </div>
+                <div class="form-group">
+                    <label id="lbl-prof-name" for="prof-name">الاسم</label>
+                    <input type="text" id="prof-name" required />
+                </div>
+
+                <div class="form-group">
+                    <label id="lbl-prof-type" for="prof-type">المرحلة الدراسية</label>
+                    <select id="prof-type" required>
+                        <option id="opt-prof-primary" value="school-primary">طالب مدرسي - ابتدائي</option>
+                        <option id="opt-prof-prep" value="school-prep">طالب مدرسي - إعدادي</option>
+                        <option id="opt-prof-high" value="school-high">طالب مدرسي - ثانوي</option>
+                        <option id="opt-prof-uni" value="university">طالب جامعي</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label id="lbl-prof-phone" for="prof-phone">رقم الهاتف (اختياري)</label>
+                    <input type="tel" id="prof-phone" placeholder="+963 9XX XXX XXX" dir="ltr" />
+                </div>
+
+                <div class="form-group">
+                    <label id="lbl-prof-alarm" for="prof-alarm">⏰ وقت المنبه الدراسي اليومي</label>
+                    <input type="time" id="prof-alarm" />
+                </div>
+
+                <button type="submit" id="save-prof-btn" class="btn-primary full-width">حفظ التعديلات ✓</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. مساحة العمل الرئيسية -->
+    <div class="app-container">
+
+        <header class="topbar">
+            <div class="brand">
+                <span class="logo-icon">🎯</span>
+                <div>
+                    <h2>Smart Goal</h2>
+                    <small id="user-greeting">أهلاً بك!</small>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <button id="open-profile-btn" class="btn-outline" title="الملف الشخصي والمنبه">⚙️ <span
+                        id="profile-btn-text">ملفي</span></button>
+                <button id="toggle-lang-main" class="btn-outline">EN / عربي</button>
+                <button id="open-sidebar-btn" class="btn-primary">+ <span id="add-goal-btn-text">هدف
+                        جديد</span></button>
+
+                <!-- صورة الطالب الدائرية الصغيرة في أقصى اليسار -->
+                <div id="header-avatar-box" class="header-avatar" title="تغيير الصورة الشخصية">
+                    <img id="header-avatar-img" src="" alt="Avatar" class="hidden" />
+                    <span id="header-avatar-placeholder">👤</span>
+                </div>
+            </div>
+    </div>
+    </header>
+
+    <!-- شريط تنبيه المنبه النشط -->
+    <div id="alarm-banner" class="alarm-strip hidden">
+        <span id="alarm-status-text">⏰ المنبه اليومي مضبوط على الساعة 18:00</span>
+        <button id="test-alarm-btn" class="btn-outline" style="padding: 4px 10px; font-size: 0.8rem;">🔔 تجربة
+            الصوت</button>
+    </div>
+
+    <!-- لافتة التركيز الذكية -->
+    <section id="smart-focus-banner" class="focus-banner hidden">
+        <div class="focus-header">
+            <span class="badge-urgent" id="focus-badge">🔥 الأولوية القصوى الآن</span>
+            <span id="focus-days-left" class="days-pill">متبقي 5 أيام</span>
+        </div>
+        <h3 id="focus-goal-title">اسم الهدف الأهم والأقرب</h3>
+        <p id="focus-summary">لديك 10 وحدات متبقية لإنجاز هذا الهدف في الوقت المحدد.</p>
+
+        <div class="plans-grid">
+            <div class="plan-box intensive">
+                <strong id="plan-intensive-title">⚡ الخطة المكثفة</strong>
+                <p id="plan-intensive-desc">3 وحدات يومياً</p>
+            </div>
+            <div class="plan-box light">
+                <strong id="plan-light-title">🌿 الخطة المخففة المتوازنة</strong>
+                <p id="plan-light-desc">2 وحدة يومياً</p>
+            </div>
+        </div>
+
+        <div class="focus-actions" style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button id="focus-plus-one-btn" class="btn-success">+1 <span id="focus-unit-action">تسجيل إنجاز
+                    اليوم</span></button>
+            <button id="focus-edit-btn" class="btn-outline"
+                style="background: rgba(255,255,255,0.2); color: #fff; border-color: rgba(255,255,255,0.4);">✏️
+                <span id="focus-edit-text">تعديل الهدف</span></button>
+
+
+        </div>
+    </section>
+
+    <!-- لوحة الإحصائيات -->
+    <section class="stats-row">
+        <div class="stat-card">
+            <span id="stat-total-label">إجمالي الأهداف</span>
+            <strong id="stat-total">0</strong>
+        </div>
+        <div class="stat-card">
+            <span id="stat-progress-label">نسبة الإنجاز الكلية</span>
+            <strong id="stat-progress">0%</strong>
+        </div>
+        <div class="stat-card">
+            <span id="stat-completed-label">أهداف مكتملة</span>
+            <strong id="stat-completed">0</strong>
+        </div>
+    </section>
+
+    <!-- شبكة الأهداف -->
+    <main>
+        <h3 class="section-title" id="goals-list-title">أهدافي الدراسية ومشاريعي</h3>
+        <div id="goals-grid" class="goals-grid"></div>
+        <div id="empty-state" class="empty-state">
+            <p id="empty-text">لا توجد أهداف مضافة بعد. اضغط على "+ هدف جديد" للبدء!</p>
+        </div>
+    </main>
+
+    </div>
+
+    <!-- 3. الشريط الجانبي لإضافة أو تعديل هدف -->
+    <aside id="goal-sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <h3 id="sidebar-title">إضافة هدف ذكي جديد</h3>
+            <button id="close-sidebar-btn" class="close-btn">✕</button>
+        </div>
+
+        <form id="goal-form">
+            <input type="hidden" id="edit-goal-id" value="" />
+
+            <div class="form-group">
+                <label id="lbl-goal-title" for="goal-title">اسم الهدف أو المادة / المشروع</label>
+                <input type="text" id="goal-title" required placeholder="مثال: مادة الرياضيات / مشروع التخرج" />
+            </div>
+
+            <div class="form-group">
+                <label id="lbl-goal-category" for="goal-category">نوع الاستحقاق</label>
+                <select id="goal-category">
+                    <option id="opt-cat-exam" value="exam">امتحان نهائي (Final)</option>
+                    <option id="opt-cat-midterm" value="midterm">مذاكرة / نصفي (Midterm)</option>
+                    <option id="opt-cat-quiz" value="quiz">اختبار قصير (Quiz)</option>
+                    <option id="opt-cat-project" value="project">تسليم مشروع (Project)</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label id="lbl-total-units" for="goal-units">عدد الدروس / الوحدات</label>
+                    <input type="number" id="goal-units" min="1" max="500" value="10" required />
+                </div>
+                <div class="form-group">
+                    <label id="lbl-deadline" for="goal-deadline">تاريخ التسليم / الامتحان</label>
+                    <input type="date" id="goal-deadline" required />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label id="lbl-importance" for="goal-importance">درجة الأهمية</label>
+                <select id="goal-importance">
+                    <option id="opt-imp-3" value="3">عالية جداً (مصيري / أساسي)</option>
+                    <option id="opt-imp-2" value="2" selected>متوسطة</option>
+                    <option id="opt-imp-1" value="1">عادية</option>
+                </select>
+            </div>
+
+            <!-- بطاقة المؤشر الحي -->
+            <div class="live-preview-card" id="live-preview-card">
+                <div class="preview-header">
+                    <span>📊 <strong id="lp-title">المؤشر التنبؤي الحي</strong></span>
+                    <span id="lp-stress-badge" class="stress-badge medium">ضغط متوسط</span>
+                </div>
+                <p id="lp-result-text">لإنجاز هذا الهدف في الوقت المحدد، ستحتاج إلى دراسة <strong>2 وحدة</strong>
+                    يومياً.</p>
+            </div>
+
+            <button type="submit" id="save-goal-btn" class="btn-primary full-width">حفظ الهدف في لوحتي ✓</button>
+        </form>
+    </aside>
+
+    <div id="sidebar-backdrop" class="backdrop hidden"></div>
+
+    <script src="main.js"></script>
+</body>
+
+</html>
