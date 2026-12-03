@@ -751,19 +751,29 @@ function openSmartSchedule(goal, remainingUnits, daysLeft, unitWord) {
                     if (!hasHalf) {
                         taskText = `إنجاز ${fullLessons} ${unitWord} كاملة`;
                     } else {
-                        // استخراج صيغة المفرد المناسبة حسب اختيار الطالب
-                        const singleUnit = unitWord.includes('دروس') ? 'الدرس' : (unitWord.includes('صفحات') ? 'الصفحة' : 'الوحدة');
-                        const nextWord = unitWord.includes('صفحات') ? 'التالية' : 'التالي';
-                        const prevWord = unitWord.includes('صفحات') ? 'السابقة' : 'السابق';
+                        // استخراج صيغة المفرد والتأنيث المناسبة للطالب الجامعي والمدرسي
+                        const isLesson = unitWord.includes('دروس');
+                        const isLecture = unitWord.includes('محاضرات');
+                        const isPage = unitWord.includes('صفحات');
+
+                        const singleUnit = isLesson ? 'الدرس' : (isLecture ? 'المحاضرة' : (isPage ? 'الصفحة' : 'الوحدة'));
+                        const nextWord = isLesson ? 'التالي' : 'التالية';
+                        const prevWord = isLesson ? 'السابق' : 'السابقة';
+
+                        // إخفاء "إنجاز 0 محاضرات +" إذا كان عدد المحاضرات أقل من عدد الأيام
+                        const prefixText = fullLessons > 0 ? `إنجاز ${fullLessons} ${unitWord} + ` : '';
 
                         if (i % 2 === 0 && i !== studyDays - 1) {
-                            taskText = `إنجاز ${fullLessons} ${unitWord} + بداية ${singleUnit} ${nextWord} 📖`;
+                            taskText = `${prefixText}بداية ${singleUnit} ${nextWord} 📖`;
                         } else if (i % 2 === 1) {
-                            taskText = `تكملة ${singleUnit} ${prevWord} + إنجاز ${fullLessons} ${unitWord} 🔥`;
+                            taskText = fullLessons > 0
+                                ? `تكملة ${singleUnit} ${prevWord} + إنجاز ${fullLessons} ${unitWord} 🔥`
+                                : `تكملة ${singleUnit} ${prevWord} 🔥`;
                         } else {
                             taskText = `إنجاز ${Math.ceil(exactPerDay)} ${unitWord}`;
                         }
                     }
+
 
                     container.innerHTML += createDayCard(dayName, taskText, '#fff7ed', '#ea580c');
                     currentDate.setDate(currentDate.getDate() + 1);
