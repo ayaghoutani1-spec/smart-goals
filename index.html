@@ -143,12 +143,27 @@
     </div>
     </header>
 
-    <!-- شريط تنبيه المنبه النشط -->
-    <div id="alarm-banner" class="alarm-strip hidden">
-        <span id="alarm-status-text">⏰ المنبه اليومي مضبوط على الساعة 18:00</span>
-        <button id="test-alarm-btn" class="btn-outline" style="padding: 4px 10px; font-size: 0.8rem;">🔔 تجربة
-            الصوت</button>
+    <!-- شريط تنبيه المنبه ومؤقت التركيز (25 دقيقة) -->
+    <div id="alarm-banner" class="alarm-strip"
+        style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <span id="alarm-status-text">⏰ المنبه اليومي مضبوط</span>
+            <button id="test-alarm-btn" class="btn-outline"
+                style="padding: 4px 10px; font-size: 0.8rem; margin-right: 6px;">🔔 تجربة الصوت</button>
+        </div>
+
+        <!-- مؤقت الدراسة 25 دقيقة -->
+        <div
+            style="display: flex; align-items: center; gap: 8px; background: rgba(37, 99, 235, 0.1); padding: 4px 12px; border-radius: 20px;">
+            <strong id="pomo-timer-display"
+                style="font-family: monospace; font-size: 1.05rem; color: var(--primary);">25:00</strong>
+            <button id="pomo-start-btn" class="btn-primary" style="padding: 4px 12px; font-size: 0.82rem;">⏱️ ابدأ 25
+                دقيقة</button>
+            <button id="pomo-reset-btn" class="btn-outline hidden"
+                style="padding: 4px 8px; font-size: 0.8rem;">↺</button>
+        </div>
     </div>
+
 
     <!-- لافتة التركيز الذكية -->
     <section id="smart-focus-banner" class="focus-banner hidden">
@@ -244,7 +259,8 @@
                 <div class="form-group">
                     <label id="lbl-deadline" for="goal-deadline">تاريخ التسليم / الامتحان</label>
                     <input type="date" id="goal-deadline" required />
-                    <small id="arabic-date-preview" style="color: var(--primary); display: block; margin-top: 4px; font-weight: bold;"></small>
+                    <small id="arabic-date-preview"
+                        style="color: var(--primary); display: block; margin-top: 4px; font-weight: bold;"></small>
 
                 </div>
             </div>
