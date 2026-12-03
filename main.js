@@ -477,6 +477,12 @@ function updateLivePreview() {
     const units = parseInt(document.getElementById('goal-units').value, 10) || 1;
     const deadline = document.getElementById('goal-deadline').value;
     if (!deadline) return;
+    const datePreview = document.getElementById('arabic-date-preview');
+    if (datePreview && deadline) {
+        const formattedDate = new Date(deadline).toLocaleDateString('ar-SY', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        datePreview.textContent = `📅 الموعد: ${formattedDate}`;
+    }
+
 
     const days = getDaysRemaining(deadline);
     const perDay = Math.ceil(units / days);
