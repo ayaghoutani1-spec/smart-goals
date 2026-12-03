@@ -836,34 +836,34 @@ if (pomoStartBtn) {
             pomoStartBtn.textContent = '▶ متابعة';
         } else {
             // تشغيل العداد
-            pomoResetBtn.classList.remove('hidden');
+            if (pomoResetBtn) pomoResetBtn.classList.remove('hidden');
             pomoStartBtn.textContent = '⏸ إيقاف مؤقت';
             pomoInterval = setInterval(() => {
-                pomoSeconds--;
-                updatePomoDisplay();
-
-                if (pomoSeconds <= 0) {
+                if (pomoSeconds > 0) {
+                    pomoSeconds--;
+                    updatePomoDisplay();
+                } else {
                     clearInterval(pomoInterval);
                     pomoInterval = null;
+                    playAlarmSound();
+                    alert('🎉 أحسنت! انتهت جلسة الـ 25 دقيقة، خذ استراحة قصيرة.');
                     pomoSeconds = 25 * 60;
                     updatePomoDisplay();
-                    pomoStartBtn.textContent = '⏱️ ابدأ 25 دقيقة';
-                    pomoResetBtn.classList.add('hidden');
-
-                    // تشغيل صوت المنبه الموجود في مشروعك
-                    document.getElementById('test-alarm-btn')?.click();
-                    alert('🎉 أحسنت! انتهت جلسة التركيز (25 دقيقة)، خذ استراحة 5 دقائق الآن.');
+                    pomoStartBtn.textContent = '⏱ ابدأ 25 دقيقة';
+                    if (pomoResetBtn) pomoResetBtn.classList.add('hidden');
                 }
             }, 1000);
         }
     };
+}
 
+if (pomoResetBtn) {
     pomoResetBtn.onclick = () => {
         clearInterval(pomoInterval);
         pomoInterval = null;
         pomoSeconds = 25 * 60;
         updatePomoDisplay();
-        pomoStartBtn.textContent = '⏱️ ابدأ 25 دقيقة';
+        if (pomoStartBtn) pomoStartBtn.textContent = '⏱ ابدأ 25 دقيقة';
         pomoResetBtn.classList.add('hidden');
     };
 }
