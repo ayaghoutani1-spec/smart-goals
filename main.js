@@ -630,6 +630,8 @@ function renderSmartFocusBanner() {
     }
     document.getElementById('focus-plus-one-btn').onclick = () => incrementGoal(topGoal.id);
     document.getElementById('focus-edit-btn').onclick = () => openEditGoal(topGoal.id);
+    document.getElementById('focus-schedule-btn').onclick = () => openSmartSchedule(topGoal, remainingUnits, daysLeft, unitWord);
+
 
 
 }
@@ -679,4 +681,127 @@ function renderHeaderAvatar() {
         headerImg.classList.add('hidden');
         placeholder.classList.remove('hidden');
     }
+}
+// ==========================================
+// ميزة المخطط اليومي الذكي (الخطة المريحة vs خطة الضغط)
+// ==========================================
+function openSmartSchedule(goal, remainingUnits, daysLeft, unitWord) {
+    const modal = document.getElementById('schedule-modal');
+    const container = document.getElementById('schedule-days-container');
+    const subtitle = document.getElementById('sched-goal-subtitle');
+    const btnRelaxed = document.getElementById('tab-plan-relaxed');
+    const btnIntensive = document.getElementById('tab-plan-intensive');
+
+    const arabicDays = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const effectiveDays = Math.max(1, daysLeft); // لضمان وجود يوم واحد على الأقل
+
+    subtitle.textContent = `الهدف: ${goal.title} | المتبقي: ${remainingUnits} ${unitWord} خلال ${effectiveDays} أيام`;
+
+    // دالة داخلية لرسم الخطة المختارة
+    function renderPlan(mode) {
+        container.innerHTML = '';
+        let currentDate = new Date(); // يبدأ من اليوم
+
+        if (mode === 'relaxed') {
+            // --- الخطة المريحة: توزيع على كل الأيام + مراجعة مسائية في اليوم الأخير ---
+            const basePerDay = Math.floor(remainingUnits / effectiveDays);
+            const extra = remainingUnits % effectiveDays;
+            let lessonCounter = goal.completedUnits + 1;
+
+            for (let i = 0; i < effectiveDays; i++) {
+                const dayName = arabicDays[currentDate.getDay()];
+                // نضع الدروس الإضافية في الأيام الأخيرة (مثل: 2، 2، 3)
+                const countToday = basePerDay + (i >= effectiveDays - extra ? 1 : 0);
+                const isLastDay = (i === effectiveDays - 1);
+
+                let taskText = countToday > 0
+                    ? `دراسة ${countToday} ${unitWord} (من رقم ${lessonCounter} إلى ${lessonCounter + countToday - 1})`
+                    : `مراجعة عامة وتثبيت المعلومات`;
+
+                if (isLastDay) {
+                    taskText += ` 🌙 + مراجعة مسائية شاملة`;
+                }
+
+                lessonCounter += countToday;
+                container.innerHTML += createDayCard(dayName, taskText, '#eef6ff', '#2563eb');
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+
+        } else {
+            // --- خطة الضغط: ترك آخر يوم للمراجعة والأسئلة الخارجية ---
+            if (effectiveDays === 1) {
+                const dayName = arabicDays[currentDate.getDay()];
+                container.innerHTML += createDayCard(dayName, `إنجاز ${remainingUnits} ${unitWord} + مراجعة سريعة وحل نماذج`, '#fff7ed', '#ea580c');
+            } else {
+                const studyDays = effectiveDays - 1;
+                const exactPerDay = remainingUnits / studyDays;
+                const fullLessons = Math.floor(exactPerDay);
+                const hasHalf = (remainingUnits % studyDays) !== 0;
+
+                for (let i = 0; i < studyDays; i++) {
+                    const dayName = arabicDays[currentDate.getDay()];
+                    let taskText = '';
+
+                    if (!hasHalf) {
+                        taskText = `إنجاز ${fullLessons} ${unitWord} كاملة`;
+                    } else {
+                        // استخراج صيغة المفرد المناسبة حسب اختيار الطالب
+                        const singleUnit = unitWord.includes('دروس') ? 'الدرس' : (unitWord.includes('صفحات') ? 'الصفحة' : 'الوحدة');
+                        const nextWord = unitWord.includes('صفحات') ? 'التالية' : 'التالي';
+                        const prevWord = unitWord.includes('صفحات') ? 'السابقة' : 'السابق';
+
+                        if (i % 2 === 0 && i !== studyDays - 1) {
+                            taskText = `إنجاز ${fullLessons} ${unitWord} + بداية ${singleUnit} ${nextWord} 📖`;
+                        } else if (i % 2 === 1) {
+                            taskText = `تكملة ${singleUnit} ${prevWord} + إنجاز ${fullLessons} ${unitWord} 🔥`;
+                        } else {
+                            taskText = `إنجاز ${Math.ceil(exactPerDay)} ${unitWord}`;
+                        }
+                    }
+
+                    container.innerHTML += createDayCard(dayName, taskText, '#fff7ed', '#ea580c');
+                    currentDate.setDate(currentDate.getDate() + 1);
+                }
+
+                // اليوم الأخير مخصص للمراجعة والأسئلة الخارجية
+                const lastDayName = arabicDays[currentDate.getDay()];
+                container.innerHTML += createDayCard(
+                    `${lastDayName} (يوم الحسم 🎯)`,
+                    `مراجعة شاملة للمادة + حل أسئلة خارجية ونماذج امتحانية`,
+                    '#ecfdf5',
+                    '#059669'
+                );
+            }
+        }
+    }
+
+    // دالة مساعدة لتصميم بطاقة كل يوم
+    function createDayCard(dayTitle, description, bgColor, accentColor) {
+        return `
+            <div style="background: ${bgColor}; border-right: 4px solid ${accentColor}; padding: 12px; border-radius: 8px;">
+                <strong style="color: ${accentColor}; display: block; margin-bottom: 4px;">📌 ${dayTitle}</strong>
+                <span style="color: #1f2937; font-size: 0.92rem;">${description}</span>
+            </div>
+        `;
+    }
+
+    // تفعيل أزرار التبديل بين الخطتين
+    btnRelaxed.onclick = () => {
+        btnRelaxed.classList.add('active');
+        btnIntensive.classList.remove('active');
+        renderPlan('relaxed');
+    };
+
+    btnIntensive.onclick = () => {
+        btnIntensive.classList.add('active');
+        btnRelaxed.classList.remove('active');
+        renderPlan('intensive');
+    };
+
+    // إغلاق النافذة
+    document.getElementById('close-schedule-btn').onclick = () => modal.classList.add('hidden');
+
+    // التشغيل الافتراضي على الخطة المريحة
+    btnRelaxed.click();
+    modal.classList.remove('hidden');
 }

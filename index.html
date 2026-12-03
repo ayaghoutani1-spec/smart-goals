@@ -41,6 +41,27 @@
         </div>
     </div>
 
+    <!-- نافذة الجدول اليومي الذكي (Smart Daily Schedule Modal) -->
+    <div id="schedule-modal" class="overlay hidden">
+        <div class="onboarding-card" style="text-align: start; max-width: 550px; max-height: 85vh; overflow-y: auto;">
+            <div class="sidebar-header">
+                <h3 id="sched-modal-title">📅 المخطط اليومي التفصيلي</h3>
+                <button type="button" id="close-schedule-btn" class="close-btn">✕</button>
+            </div>
+            <p id="sched-goal-subtitle" style="color: #666; margin-bottom: 12px; font-size: 0.9rem;"></p>
+
+            <!-- أزرار التبديل بين الخطة المريحة وخطة الضغط -->
+            <div class="lang-switch" style="margin-bottom: 15px;">
+                <button type="button" id="tab-plan-relaxed" class="active">🌿 الخطة المريحة</button>
+                <button type="button" id="tab-plan-intensive">⚡ خطة الضغط والمراجعة</button>
+            </div>
+
+            <!-- هنا سيقوم كود JS برسم الأيام والدروس تلقائياً -->
+            <div id="schedule-days-container" style="display: flex; flex-direction: column; gap: 10px;">
+            </div>
+        </div>
+    </div>
+
     <!-- نافذة تعديل الملف الشخصي والمنبه الذكي (Profile & Alarm Modal) -->
     <div id="profile-modal" class="overlay hidden">
         <div class="onboarding-card" style="text-align: start;">
@@ -155,6 +176,9 @@
             <button id="focus-edit-btn" class="btn-outline"
                 style="background: rgba(255,255,255,0.2); color: #fff; border-color: rgba(255,255,255,0.4);">✏️
                 <span id="focus-edit-text">تعديل الهدف</span></button>
+            <button id="focus-schedule-btn" class="btn-outline"
+                style="background: #fff; color: var(--primary); font-weight: bold; border: none;">📅
+                <span id="focus-schedule-text">الجدول اليومي</span></button>
 
 
         </div>
